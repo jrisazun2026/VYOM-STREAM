@@ -13,12 +13,18 @@
 - Work directly on the `main` branch
 
 ## Current status
-The C++ service, environment configuration, Railway health endpoint, Malayalam-only channel catalogue, and Telegram credential-readiness check are in place.
+- [x] C++20 Railway service and HTTP health endpoint
+- [x] Telegram Bot API long-polling command listener
+- [x] `/start`, `/help`, `/ping`, `/channels`, and `/stations` replies
+- [x] Honest `/play` and `/vplay` status replies
+- [ ] MTProto assistant authentication and Voice Chat joining
+- [ ] NTgCalls media publishing and playback
+- [ ] YouTube/direct stream adapters and persistent settings
 
-**Important:** Telegram authentication and actual Voice Chat joining/media publishing are not implemented yet. The health endpoint will report `transport_pending` even when credentials are present. This is intentional: credentials do not prove that Telegram has accepted a session or joined a call.
+**Important:** Bot commands now have a Bot API listener, but audio/video is not yet streamed into a Voice Chat. `/play` and `/vplay` explicitly report that the media transport is pending; they do not claim playback has started.
 
 ## Build
-Requirements: CMake 3.20+ and a C++20 compiler.
+Requirements: CMake 3.20+, a C++20 compiler, libcurl, and nlohmann-json.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -30,7 +36,7 @@ The process listens on 0.0.0.0:$PORT (default 8080) and serves GET /health.
 
 ## Railway variables
 Set these in Railway Variables, never in Git:
-- `BOT_TOKEN`
+- `BOT_TOKEN` — required for Telegram bot commands
 - `API_ID`
 - `API_HASH`
 - `ASSISTANT_SESSION`
