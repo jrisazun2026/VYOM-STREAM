@@ -41,7 +41,10 @@ bool post_json(const std::string& url, const json& payload, json& response,
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
-    if (result != CURLE_OK) return false;
+    if (result != CURLE_OK) {
+        std::cerr << "HTTP transport error: " << curl_easy_strerror(result) << "\\n";
+        return false;
+    }
     try {
         // Parse Telegram/Python error bodies even for non-2xx HTTP responses
         // so the caller can log the actual API error instead of a generic one.
