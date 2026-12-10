@@ -1,2 +1,6 @@
 aiohttp>=3.9.3,<4
-py-tgcalls[pyrogram]>=2.2.0,<3
+# PyTgCalls currently expects Pyrogram error classes added by maintained forks.
+# Pyrofork keeps the `pyrogram` import namespace and includes GroupcallForbidden.
+pyrofork==2.3.69
+tgcrypto-pyrofork>=1.2.8,<2
+py-tgcalls>=2.2.0,<3
