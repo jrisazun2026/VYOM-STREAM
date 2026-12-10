@@ -1,10 +1,16 @@
-# Telegram connection core
+# Telegram connection and command listener
 
-This milestone adds safe credential detection and a truthful connection status.
-It does **not** yet authenticate a Telegram account or join a Voice Chat.
+## Bot API commands
+The C++ service uses Telegram Bot API long polling when `BOT_TOKEN` is configured. It currently responds to:
+- `/start`
+- `/help`
+- `/ping`
+- `/channels` and `/stations`
+- `/play` and `/vplay` with an honest media-transport-pending status
+
+The listener uses long polling, so no public webhook URL is required. If the bot is already configured with a webhook by another service, remove that webhook before using polling. Only one polling process should use a bot token at a time.
 
 ## Railway variables
-
 - `BOT_TOKEN`: BotFather token for bot-side commands.
 - `API_ID` and `API_HASH`: Telegram application credentials.
 - `ASSISTANT_SESSION`: authorized assistant account session string. Treat it as a password.
@@ -12,14 +18,9 @@ It does **not** yet authenticate a Telegram account or join a Voice Chat.
 Never put real credentials in GitHub, logs, screenshots, or support messages. Add them only to Railway Variables.
 
 ## Status endpoint
+`GET /health` returns process health and a Telegram status object. A healthy HTTP process does not mean the assistant has joined a Voice Chat.
 
-`GET /health` returns the process health and a Telegram status object:
-- `credentials_missing`: one or more required variables are absent.
-- `transport_pending`: all required variables exist, but the actual Telegram transport has not been linked.
-- `connected` is always false in this milestone; credentials alone do not prove a live session.
-
-## Native call transport decision
-
-The project will keep its runtime C++20. NTgCalls is a native C++ WebRTC media library for Telegram calls, but it still needs an MTProto control-plane integration to obtain/join a group-call connection. The next implementation must pin a tested NTgCalls release, implement the MTProto bridge for the single assistant identity, then test join/publish/leave against a real test group. Do not report success until Telegram confirms the call connection.
+## Native call transport
+The project remains C++20. NTgCalls is a native C++ WebRTC media library for Telegram calls, but it still needs an MTProto control-plane integration to authenticate the assistant and obtain/join group-call connection data. This is not implemented yet. Do not report playback success until Telegram confirms the call connection and media publishing.
 
 Reference: https://github.com/pytgcalls/ntgcalls
