@@ -1,0 +1,15 @@
+{
+  "language": "Malayalam",
+  "channels": [
+    {"id":"surya_tv","name":"Surya TV","enabled":false,"stream_url":null},
+    {"id":"asianet","name":"Asianet","enabled":false,"stream_url":null},
+    {"id":"kairali","name":"Kairali TV","enabled":false,"stream_url":null},
+    {"id":"we_tv","name":"WE TV","enabled":false,"stream_url":null},
+    {"id":"flowers_tv","name":"Flowers TV","enabled":false,"stream_url":null},
+    {"id":"mazhavil_manorama","name":"Mazhavil Manorama","enabled":false,"stream_url":null},
+    {"id":"amrita_tv","name":"Amrita TV","enabled":false,"stream_url":null},
+    {"id":"dd_malayalam","name":"DD Malayalam","enabled":false,"stream_url":null},
+    {"id":"kite_victers","name":"KITE VICTERS","enabled":false,"stream_url":null}
+  ],
+  "custom_channels": []
+}

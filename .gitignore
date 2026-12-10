@@ -1,0 +1,9 @@
+/build/
+/cmake-build-*/
+/.cache/
+.env
+.env.*
+!.env.example
+*.log
+*.session
+*.session-journal
