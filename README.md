@@ -1,52 +1,56 @@
 # VYOM-STREAM
 
-**Malayalam-first Telegram Voice Chat streaming bot** — C++20.
+**Malayalam-first Telegram Voice Chat streaming bot** — C++20 control service with a Pyrogram MTProto bridge and NTgCalls native media engine.
 
 ## Agreed project direction
 - Playback: Telegram group Voice Chats
-- Sources: YouTube + direct stream URLs
-- Quality: preserve the best quality supplied by the source
+- Sources: YouTube + direct HTTP(S) stream URLs
+- Quality: request the best available source quality (up to 1080p video in this initial bridge)
 - One assistant account
 - Deployment: Railway
 - Built-in and custom catalogue: Malayalam-language channels only
-- Settings must survive restarts and redeploys
 - Work directly on the `main` branch
 
-## Current status
+## Current implementation
 - [x] C++20 Railway service and HTTP health endpoint
 - [x] Telegram Bot API long-polling command listener
-- [x] `/start`, `/help`, `/ping`, `/channels`, and `/stations` replies
-- [x] Honest `/play` and `/vplay` status replies
-- [ ] MTProto assistant authentication and Voice Chat joining
-- [ ] NTgCalls media publishing and playback
-- [ ] YouTube/direct stream adapters and persistent settings
+- [x] Pyrogram assistant bridge using `ASSISTANT_SESSION`
+- [x] PyTgCalls / native NTgCalls media transport dependency
+- [x] Bridge endpoints for play, pause, resume and stop
+- [x] `/start`, `/help`, `/ping`, `/channels`, `/play URL`, `/vplay URL`, `/pause`, `/resume`, `/stop`
+- [ ] Verify assistant authentication and Voice Chat playback on Railway in a private test group
+- [ ] Persistent custom channel/settings store and Malayalam channel stream catalogue
+- [ ] Runtime tests for reconnect, stream errors and long-running playback
 
-**Important:** Bot commands now have a Bot API listener, but audio/video is not yet streamed into a Voice Chat. `/play` and `/vplay` explicitly report that the media transport is pending; they do not claim playback has started.
+**Important:** The playback bridge is now integrated in code, but actual Telegram Voice Chat playback is not yet confirmed. A group Voice Chat must already be active, the assistant must be allowed to join/speak, and a valid accessible stream URL is required. Do not treat an accepted command as proof that media is audible.
 
-## Build
-Requirements: CMake 3.20+, a C++20 compiler, libcurl, and nlohmann-json.
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-./build/vyom-stream
-```
-
-The process listens on 0.0.0.0:$PORT (default 8080) and serves GET /health.
+## Commands
+- `/play https://...` — audio playback
+- `/vplay https://...` — audio/video playback
+- `/pause`, `/resume`, `/stop` — control the current call
+- `/channels` — Malayalam-language catalogue
 
 ## Railway variables
 Set these in Railway Variables, never in Git:
 - `BOT_TOKEN` — required for Telegram bot commands
-- `API_ID`
-- `API_HASH`
-- `ASSISTANT_SESSION`
+- `API_ID` and `API_HASH` — Telegram application credentials
+- `ASSISTANT_SESSION` — authorized assistant account session string
+- `PORT` (default 8080)
+- `BRIDGE_PORT` (default 8090; local bridge only)
 - `DATA_DIR` (default `/data`)
 
-The assistant session string is a secret. Do not share it in chat or commit it to GitHub.
+The assistant session string is a secret. Never share it in chat or commit it to GitHub. Run exactly one Railway replica for a given bot token and assistant session.
 
-## Next technical milestone
-Integrate a tested NTgCalls native C++ release with an MTProto control-plane bridge for the single assistant account. Then verify real join, media publish, leave, and reconnect behavior in a private test group before marking Telegram connected.
+## Build
+Docker builds the C++ service and installs the Python bridge dependencies, FFmpeg and the NTgCalls-backed PyTgCalls package.
 
-See [Telegram connection notes](docs/TELEGRAM_CONNECTION.md) and [architecture](docs/ARCHITECTURE.md).
+For local C++ development:
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
 
+The service listens on `0.0.0.0:$PORT` and serves `GET /health`.
+
+## Safety and stream rights
 Only add Malayalam-language channels and streams you are authorized to access and redistribute. A channel name does not imply that a working or licensed stream URL is available.
