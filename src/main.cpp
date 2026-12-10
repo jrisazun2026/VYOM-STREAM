@@ -14,8 +14,8 @@ int main() {
     std::cout << "Telegram bot token configured: "
               << (!config.bot_token.empty() ? "yes" : "no") << "\n";
 
-    vyom::TelegramBot bot(config.bot_token);
-    std::thread([&bot]() { bot.run(); }).detach();
+    static vyom::TelegramBot bot(config.bot_token);
+    std::thread([]() { bot.run(); }).detach();
 
     vyom::HttpServer server(config.port, telegram_status.status_json());
     return server.run();
