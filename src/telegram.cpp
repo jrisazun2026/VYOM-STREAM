@@ -41,10 +41,12 @@ bool post_json(const std::string& url, const json& payload, json& response,
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
-    if (result != CURLE_OK || status < 200 || status >= 300) return false;
+    if (result != CURLE_OK) return false;
     try {
+        // Parse Telegram/Python error bodies even for non-2xx HTTP responses
+        // so the caller can log the actual API error instead of a generic one.
         response = json::parse(output);
-        return response.value("ok", false);
+        return status >= 200 && status < 300 && response.value("ok", false);
     } catch (const std::exception&) {
         return false;
     }
