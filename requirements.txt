@@ -4,3 +4,4 @@ aiohttp>=3.9.3,<4
 pyrofork==2.3.69
 tgcrypto-pyrofork>=1.2.8,<2
 py-tgcalls>=2.2.0,<3
+yt-dlp>=2024.10.22
